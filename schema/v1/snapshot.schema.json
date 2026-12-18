@@ -1,0 +1,476 @@
+{
+  "$defs": {
+    "Callout": {
+      "additionalProperties": false,
+      "properties": {
+        "tag": {
+          "title": "Tag",
+          "type": "string"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        },
+        "link_label": {
+          "default": "",
+          "title": "Link Label",
+          "type": "string"
+        }
+      },
+      "required": [
+        "tag",
+        "text"
+      ],
+      "title": "Callout",
+      "type": "object"
+    },
+    "Finding": {
+      "additionalProperties": false,
+      "properties": {
+        "notion_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Notion Id"
+        },
+        "vector": {
+          "enum": [
+            "V1 Demand",
+            "V2 Salaries",
+            "V3 AI Impact",
+            "V4 Training"
+          ],
+          "title": "Vector",
+          "type": "string"
+        },
+        "stat": {
+          "description": "La cifra hero, p. ej. '62%' o '7×'",
+          "title": "Stat",
+          "type": "string"
+        },
+        "stat_unit": {
+          "description": "Caption corto bajo la cifra",
+          "title": "Stat Unit",
+          "type": "string"
+        },
+        "finding": {
+          "description": "La afirmación, una frase",
+          "title": "Finding",
+          "type": "string"
+        },
+        "body": {
+          "description": "Párrafo de apoyo, 2-4 frases",
+          "title": "Body",
+          "type": "string"
+        },
+        "source_label": {
+          "description": "Publisher · Informe año",
+          "title": "Source Label",
+          "type": "string"
+        },
+        "source_url": {
+          "format": "uri",
+          "maxLength": 2083,
+          "minLength": 1,
+          "title": "Source Url",
+          "type": "string"
+        },
+        "publication_uid": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Publication Uid"
+        }
+      },
+      "required": [
+        "vector",
+        "stat",
+        "stat_unit",
+        "finding",
+        "body",
+        "source_label",
+        "source_url"
+      ],
+      "title": "Finding",
+      "type": "object"
+    },
+    "LiveReadout": {
+      "additionalProperties": false,
+      "properties": {
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "value": {
+          "title": "Value",
+          "type": "string"
+        },
+        "value_accent": {
+          "default": "",
+          "title": "Value Accent",
+          "type": "string"
+        },
+        "source": {
+          "title": "Source",
+          "type": "string"
+        }
+      },
+      "required": [
+        "label",
+        "value",
+        "source"
+      ],
+      "title": "LiveReadout",
+      "type": "object"
+    },
+    "PublicCycle": {
+      "additionalProperties": false,
+      "properties": {
+        "cycle_date": {
+          "format": "date",
+          "title": "Cycle Date",
+          "type": "string"
+        },
+        "issue": {
+          "title": "Issue",
+          "type": "integer"
+        },
+        "thesis_headline": {
+          "items": {
+            "$ref": "#/$defs/Span"
+          },
+          "title": "Thesis Headline",
+          "type": "array"
+        },
+        "hero_note": {
+          "title": "Hero Note",
+          "type": "string"
+        },
+        "digest_summary": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Digest Summary",
+          "type": "array"
+        },
+        "most_important_delta": {
+          "title": "Most Important Delta",
+          "type": "string"
+        },
+        "vectors_covered": {
+          "items": {
+            "enum": [
+              "V1 Demand",
+              "V2 Salaries",
+              "V3 AI Impact",
+              "V4 Training"
+            ],
+            "type": "string"
+          },
+          "title": "Vectors Covered",
+          "type": "array"
+        },
+        "findings": {
+          "items": {
+            "$ref": "#/$defs/Finding"
+          },
+          "title": "Findings",
+          "type": "array"
+        },
+        "live_readout": {
+          "$ref": "#/$defs/LiveReadout"
+        },
+        "callout": {
+          "$ref": "#/$defs/Callout"
+        },
+        "publications_cited": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Publications Cited",
+          "type": "array"
+        }
+      },
+      "required": [
+        "cycle_date",
+        "issue",
+        "thesis_headline",
+        "hero_note",
+        "digest_summary",
+        "most_important_delta",
+        "vectors_covered",
+        "findings",
+        "live_readout",
+        "callout",
+        "publications_cited"
+      ],
+      "title": "PublicCycle",
+      "type": "object"
+    },
+    "PublicMetric": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "vector": {
+          "enum": [
+            "V1 Demand",
+            "V2 Salaries",
+            "V3 AI Impact",
+            "V4 Training"
+          ],
+          "title": "Vector",
+          "type": "string"
+        },
+        "unit": {
+          "enum": [
+            "pp",
+            "%",
+            "USD",
+            "M"
+          ],
+          "title": "Unit",
+          "type": "string"
+        },
+        "last": {
+          "title": "Last",
+          "type": "number"
+        },
+        "prev": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Prev"
+        },
+        "delta": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Delta"
+        },
+        "unit_delta": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Unit Delta"
+        },
+        "source": {
+          "title": "Source",
+          "type": "string"
+        },
+        "date": {
+          "format": "date",
+          "title": "Date",
+          "type": "string"
+        },
+        "cadence": {
+          "anyOf": [
+            {
+              "enum": [
+                "Monthly",
+                "Quarterly",
+                "Biannual",
+                "Annual",
+                "Biennial",
+                "One-off"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Cadence"
+        },
+        "overdue": {
+          "title": "Overdue",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "name",
+        "vector",
+        "unit",
+        "last",
+        "prev",
+        "delta",
+        "unit_delta",
+        "source",
+        "date",
+        "cadence",
+        "overdue"
+      ],
+      "title": "PublicMetric",
+      "type": "object"
+    },
+    "PublicPublication": {
+      "additionalProperties": false,
+      "properties": {
+        "uid": {
+          "title": "Uid",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "publisher": {
+          "title": "Publisher",
+          "type": "string"
+        },
+        "url": {
+          "title": "Url",
+          "type": "string"
+        },
+        "publication_date": {
+          "format": "date",
+          "title": "Publication Date",
+          "type": "string"
+        },
+        "tier": {
+          "enum": [
+            "A",
+            "B",
+            "C"
+          ],
+          "title": "Tier",
+          "type": "string"
+        },
+        "type": {
+          "title": "Type",
+          "type": "string"
+        },
+        "vectors": {
+          "items": {
+            "enum": [
+              "V1 Demand",
+              "V2 Salaries",
+              "V3 AI Impact",
+              "V4 Training"
+            ],
+            "type": "string"
+          },
+          "title": "Vectors",
+          "type": "array"
+        },
+        "country_scope": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Country Scope",
+          "type": "array"
+        },
+        "abstract": {
+          "title": "Abstract",
+          "type": "string"
+        }
+      },
+      "required": [
+        "uid",
+        "title",
+        "publisher",
+        "url",
+        "publication_date",
+        "tier",
+        "type",
+        "vectors",
+        "country_scope",
+        "abstract"
+      ],
+      "title": "PublicPublication",
+      "type": "object"
+    },
+    "Span": {
+      "additionalProperties": false,
+      "properties": {
+        "text": {
+          "title": "Text",
+          "type": "string"
+        },
+        "emphasis": {
+          "default": "none",
+          "enum": [
+            "none",
+            "accent",
+            "underline"
+          ],
+          "title": "Emphasis",
+          "type": "string"
+        }
+      },
+      "required": [
+        "text"
+      ],
+      "title": "Span",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1",
+      "default": "1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "generated_at": {
+      "format": "date-time",
+      "title": "Generated At",
+      "type": "string"
+    },
+    "cycle": {
+      "$ref": "#/$defs/PublicCycle"
+    },
+    "metrics": {
+      "items": {
+        "$ref": "#/$defs/PublicMetric"
+      },
+      "title": "Metrics",
+      "type": "array"
+    },
+    "publications": {
+      "items": {
+        "$ref": "#/$defs/PublicPublication"
+      },
+      "title": "Publications",
+      "type": "array"
+    }
+  },
+  "required": [
+    "generated_at",
+    "cycle",
+    "metrics",
+    "publications"
+  ],
+  "title": "Snapshot",
+  "type": "object"
+}

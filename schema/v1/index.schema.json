@@ -1,0 +1,66 @@
+{
+  "$defs": {
+    "CycleIndexEntry": {
+      "additionalProperties": false,
+      "properties": {
+        "cycle_date": {
+          "format": "date",
+          "title": "Cycle Date",
+          "type": "string"
+        },
+        "issue": {
+          "title": "Issue",
+          "type": "integer"
+        },
+        "headline": {
+          "title": "Headline",
+          "type": "string"
+        },
+        "path": {
+          "title": "Path",
+          "type": "string"
+        }
+      },
+      "required": [
+        "cycle_date",
+        "issue",
+        "headline",
+        "path"
+      ],
+      "title": "CycleIndexEntry",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1",
+      "default": "1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "generated_at": {
+      "format": "date-time",
+      "title": "Generated At",
+      "type": "string"
+    },
+    "latest": {
+      "title": "Latest",
+      "type": "string"
+    },
+    "cycles": {
+      "items": {
+        "$ref": "#/$defs/CycleIndexEntry"
+      },
+      "title": "Cycles",
+      "type": "array"
+    }
+  },
+  "required": [
+    "generated_at",
+    "latest",
+    "cycles"
+  ],
+  "title": "CycleIndex",
+  "type": "object"
+}

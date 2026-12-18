@@ -1,0 +1,69 @@
+/* TB Insights · estilos acotados a .tbi para no chocar con Elementor ni el tema.
+   Tokens del design system de The Bridge: mint en oscuro, rojo en claro. */
+.tbi {
+  --tbi-bg: #ffffff;
+  --tbi-fg: #111111;
+  --tbi-muted: #5f6469;
+  --tbi-line: #d9d9d9;
+  --tbi-accent: #ef3340;
+  font-family: "Inter Tight", system-ui, sans-serif;
+  color: var(--tbi-fg);
+  background: var(--tbi-bg);
+  line-height: 1.5;
+}
+.tbi--dark {
+  --tbi-bg: #0a0a0a;
+  --tbi-fg: #fafafa;
+  --tbi-muted: #b7babc;
+  --tbi-line: #2e353d;
+  --tbi-accent: #73ffba;
+}
+.tbi *, .tbi *::before, .tbi *::after { box-sizing: border-box; }
+.tbi section, .tbi aside { max-width: 1200px; margin: 0 auto; padding: clamp(40px, 6vw, 96px) clamp(20px, 4vw, 48px); }
+.tbi p, .tbi h1, .tbi h2, .tbi h3, .tbi ul { margin: 0; padding: 0; }
+.tbi a { color: inherit; text-decoration-color: var(--tbi-accent); text-underline-offset: 3px; }
+
+.tbi-kicker, .tbi-vector, .tbi-callout-tag { font-size: 13px; letter-spacing: .04em; color: var(--tbi-muted); }
+.tbi-headline { font-family: "Futura Std", "Inter Tight", sans-serif; font-weight: 500; font-size: clamp(40px, 7vw, 96px); line-height: 1.02; letter-spacing: -.02em; margin: 16px 0 24px; max-width: 14ch; }
+.tbi-accent { color: var(--tbi-accent); font-style: normal; }
+.tbi-underline { text-decoration: underline; text-decoration-color: var(--tbi-accent); text-decoration-thickness: .08em; text-underline-offset: .12em; }
+.tbi-hero-note { font-size: 18px; color: var(--tbi-muted); max-width: 60ch; }
+.tbi-readout { display: grid; gap: 4px; margin-top: 40px; padding-top: 24px; border-top: 1px solid var(--tbi-line); }
+.tbi-readout-value { font-size: clamp(48px, 6vw, 80px); font-weight: 600; line-height: 1; }
+.tbi-source { font-size: 13px; color: var(--tbi-muted); }
+
+.tbi-h2 { font-family: "Futura Std", "Inter Tight", sans-serif; font-weight: 500; font-size: clamp(28px, 3vw, 40px); margin-bottom: 32px; }
+
+.tbi-findings { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 32px; }
+.tbi-finding { border-top: 1px solid var(--tbi-line); padding-top: 24px; display: grid; gap: 8px; align-content: start; }
+.tbi-stat { font-size: clamp(56px, 6vw, 88px); font-weight: 600; line-height: 1; color: var(--tbi-accent); }
+.tbi-stat-unit { font-size: 15px; color: var(--tbi-muted); }
+.tbi-finding-title { font-size: 20px; font-weight: 600; line-height: 1.3; margin-top: 8px; }
+.tbi-body { font-size: 16px; color: var(--tbi-muted); }
+
+.tbi-callout { border-left: 3px solid var(--tbi-accent); }
+.tbi-callout-text { font-size: clamp(20px, 2.2vw, 28px); max-width: 50ch; margin-top: 8px; }
+
+.tbi-metrics { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 1px; background: var(--tbi-line); border: 1px solid var(--tbi-line); }
+.tbi-metric { background: var(--tbi-bg); padding: 20px; display: grid; gap: 6px; }
+.tbi-metric-name { font-size: 15px; }
+.tbi-metric-value { font-size: 36px; font-weight: 600; line-height: 1.1; }
+.tbi-delta { font-size: 14px; font-weight: 500; color: var(--tbi-accent); margin-left: 6px; }
+.tbi-metric.is-overdue .tbi-metric-value { opacity: .6; }
+.tbi-overdue { color: var(--tbi-fg); }
+
+.tbi-filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
+.tbi-filters button { font: inherit; font-size: 14px; color: var(--tbi-fg); background: transparent; border: 1px solid var(--tbi-line); border-radius: 999px; padding: 6px 14px; cursor: pointer; }
+.tbi-filters button.is-active { border-color: var(--tbi-accent); color: var(--tbi-accent); }
+.tbi-pubs { list-style: none; display: grid; gap: 0; }
+.tbi-pub { padding: 20px 0; border-top: 1px solid var(--tbi-line); display: grid; gap: 6px; }
+.tbi-pub[hidden] { display: none; }
+.tbi-pub-meta { font-size: 13px; color: var(--tbi-muted); }
+.tbi-pub-title { font-size: 18px; font-weight: 600; }
+.tbi-pub-abstract { font-size: 15px; color: var(--tbi-muted); max-width: 80ch; }
+.tbi-empty { padding: 40px; color: var(--tbi-muted); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .tbi-finding, .tbi-metric { animation: tbi-rise 240ms cubic-bezier(.2, .8, .2, 1) both; }
+  @keyframes tbi-rise { from { opacity: 0; transform: translateY(12px); } }
+}
