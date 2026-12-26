@@ -95,6 +95,8 @@ def num(prop: dict[str, Any] | None) -> float | None:
 
 class Notion:
     def __init__(self, cfg: Settings):
+        if not cfg.notion_token:
+            raise RuntimeError("NOTION_TOKEN está vacío. ¿Has hecho `set -a; source .env; set +a` en esta terminal?")
         self.cfg = cfg
         self.ids = cfg.notion
         self.http = httpx.Client(
@@ -113,6 +115,13 @@ class Notion:
             if r.status_code in (429, 500, 502, 503, 504):
                 time.sleep(float(r.headers.get("Retry-After", 2 ** attempt)))
                 continue
+            if r.status_code in (401, 403, 404):
+                raise RuntimeError(
+                    f"Notion respondió {r.status_code} en {path}. "
+                    + ("El token no es válido." if r.status_code == 401
+                       else "La integración del token no tiene acceso a esta base: compártela con ella desde Notion (··· → Conexiones).")
+                    + f" Detalle: {r.text[:300]}"
+                )
             r.raise_for_status()
             return r.json()
         r.raise_for_status()
