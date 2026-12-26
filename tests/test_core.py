@@ -122,3 +122,13 @@ def test_snapshot_round_trip():
     assert again.cycle.issue == 7
     assert again.metrics[0].overdue is True
     assert again.cycle.findings[0].notion_id is None
+
+
+def test_lint_catches_urls_in_prose():
+    bad = draft(digest_summary=["uno (https://x.org)", "dos", "tres"])
+    assert any("URL en el texto" in i.message for i in style.lint(bad))
+
+
+def test_live_readout_value_accent_is_short():
+    with pytest.raises(ValidationError):
+        LiveReadout(label="x", value="47,9%", value_accent="32,7% en 2025 · el 22,6% la usó para trabajar", source="Eurostat")

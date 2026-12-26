@@ -104,30 +104,30 @@ class Finding(Strict):
     vector: Vector
     stat: str = Field(description="La cifra hero, p. ej. '62%' o '7×'")
     stat_unit: str = Field(description="Caption corto bajo la cifra")
-    finding: str = Field(description="La afirmación, una frase")
-    body: str = Field(description="Párrafo de apoyo, 2-4 frases")
+    finding: str = Field(max_length=160, description="La afirmación, una frase")
+    body: str = Field(max_length=700, description="Párrafo de apoyo, 2-4 frases, con cifras de la misma fuente o del dashboard")
     source_label: str = Field(description="Publisher · Informe año")
     source_url: HttpUrl
     publication_uid: str | None = None
 
 
 class LiveReadout(Strict):
-    label: str
-    value: str
-    value_accent: str = ""
-    source: str
+    label: str = Field(max_length=90, description="Qué mide la cifra, corto")
+    value: str = Field(max_length=12, description="Solo el número, p. ej. '47,9'")
+    value_accent: str = Field("", max_length=12, description="Unidad o sufijo que va en color, p. ej. '%' o ' pp'. Nada más")
+    source: str = Field(max_length=70, description="Etiqueta corta: 'Eurostat · dic 2026'. Sin URL")
 
 
 class Callout(Strict):
-    tag: str
-    text: str
-    link_label: str = ""
+    tag: str = Field(max_length=40)
+    text: str = Field(max_length=600)
+    link_label: str = Field("", description="Vacío salvo que se indique un destino para el enlace")
 
 
 class EditorialDraft(Strict):
     thesis_headline: list[Span] = Field(min_length=1)
-    hero_note: str
-    digest_summary: list[str] = Field(min_length=3, max_length=5)
+    hero_note: str = Field(max_length=300, description="1-2 frases")
+    digest_summary: list[str] = Field(min_length=3, max_length=5, description="Cada línea, una idea con su cifra y su fuente entre paréntesis; sin URL")
     most_important_delta: str
     vectors_covered: list[Vector] = Field(min_length=1)
     findings: list[Finding] = Field(min_length=3, max_length=3)

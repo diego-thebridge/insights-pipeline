@@ -27,6 +27,7 @@ RULES: list[Rule] = [
     Rule(_r(r"\bmucho más que\b"), "Patrón «Mucho más que»"),
     Rule(_r(r"^de\s[^.]{1,40}\sa\s"), "Gancho «De X a Y»", "warning"),
     Rule(re.compile('"'), "Comillas rectas: usa comillas curvas “…”"),
+    Rule(re.compile(r"https?://|www\."), "URL en el texto: la fuente va en source_url, no en la prosa"),
     Rule(re.compile("[\U0001F300-\U0001FAFF\u2600-\u27BF]"), "Emoji"),
     Rule(_r(r"\bestamos viendo\b"), "Calco: «estamos viendo»", "warning"),
     Rule(_r(r"\bvale la pena (notar|mencionar|destacar)\b"), "Calco: «vale la pena notar»", "warning"),
@@ -52,6 +53,7 @@ def _texts(draft: EditorialDraft) -> list[tuple[str, str]]:
         ("hero_note", draft.hero_note),
         ("most_important_delta", draft.most_important_delta),
         ("live_readout.label", draft.live_readout.label),
+        ("live_readout.source", draft.live_readout.source),
         ("callout.text", draft.callout.text),
         ("callout.tag", draft.callout.tag),
     ]

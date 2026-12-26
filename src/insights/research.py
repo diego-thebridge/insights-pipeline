@@ -108,14 +108,21 @@ def run_research(cfg: Settings, *, force: bool = False, dry_run: bool = False) -
             cfg,
             model=cfg.model_reviewer,
             system=agent.prompt("reviewer") + "\n\n" + agent.prompt("voice"),
-            user=f"Contenido a revisar:\n{_dump(d.model_dump())}\n\nMaterial del investigador:\n{_dump([p.model_dump() for p in new_pubs])}",
+            user=(
+                f"Contenido a revisar:\n{_dump(d.model_dump())}\n\n"
+                f"Material del investigador:\n{_dump([p.model_dump() for p in new_pubs])}\n\n"
+                f"Dashboard (cada serie con su fuente y fecha; una cifra que coincide con una serie cuenta como citada):\n"
+                f"{_dump([m.model_dump(exclude={'notion_id'}) for m in metrics_now])}"
+            ),
             output=Review,
         )
         r.issues = style.lint(d) + r.issues
         return r
 
     rev = review(draft)
-    if rev.blocking or not rev.figures_verified:
+    for _ in range(2):  # como mucho dos rondas de corrección
+        if not rev.blocking and rev.figures_verified:
+            break
         draft = agent.run(
             cfg,
             model=cfg.model_editor,
