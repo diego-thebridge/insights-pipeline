@@ -61,7 +61,7 @@ def run_research(cfg: Settings, *, force: bool = False, dry_run: bool = False) -
     research: ResearchResult = agent.run(
         cfg,
         model=cfg.model_research,
-        system=agent.prompt("researcher"),
+        system=agent.prompt("researcher") + "\n\n" + agent.prompt("sources"),
         user=(
             f"Hoy es {today}. Ventana de búsqueda: {window_start} a {today}.\n\n"
             f"UID ya en la librería (no repetir):\n{_dump(sorted(pub_ids))}\n\n"

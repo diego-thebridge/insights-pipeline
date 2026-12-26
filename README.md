@@ -42,7 +42,7 @@ src/insights/
   research.py    job de investigación
   publish.py     job de publicación
   notion.py      lectura/escritura en las 4 bases actuales
-  prompts/       investigador, editor, revisor y voz (versionados con el código)
+  prompts/       investigador, plan de búsqueda (sources.md), editor, revisor y voz (versionados con el código)
 schema/v1/       JSON Schema público (contrato con WordPress): `insights schema`
 infra/deploy.sh  despliegue en GCP
 wordpress/tb-insights/  plugin de WordPress
@@ -109,7 +109,7 @@ El contrato está en `schema/v1/`. Un cambio incompatible sube a `v2/` sin rompe
 4. Cuando la página de WordPress esté lista, insights.tech-thebridge.com redirige a thebridge.tech/insights.
 
 ## Pendiente
-- Portar al prompt del investigador las consultas de búsqueda de la skill `tech-labor-market-tracker` (`references/discovery-queries.md`).
+- Revisar `prompts/sources.md` contra el `references/discovery-queries.md` original de la skill `tech-labor-market-tracker`, que no estaba en `~/Documents/tech-labor-tracker`.
 - Páginas de archivo por ciclo en WordPress a partir de `index.json`.
 - Envío de la newsletter (Brevo) como paso del job de publicación.
 - Botón de Notion "Publicar ahora" que dispare el job sin esperar a la hora siguiente.
