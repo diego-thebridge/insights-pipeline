@@ -204,6 +204,7 @@ class PublicPublication(Strict):
     country_scope: list[str]
     abstract: str
     discovery_date: Date | None = None
+    pdf_url: str | None = None
 
 
 class PublicCycle(Strict):

@@ -91,6 +91,7 @@ def _public_publications(notion: Notion) -> list[PublicPublication]:
                 country_scope=msel(p["Country Scope"]),
                 abstract=plain(p["Abstract"]),
                 discovery_date=dt(p["Discovery Date"]),
+                pdf_url=p["PDF URL"]["url"],
             )
         )
     return out
