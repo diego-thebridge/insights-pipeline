@@ -170,6 +170,20 @@ class Notion:
         except ValueError:
             return None
 
+    def read_cycle_text(self, row: dict) -> dict[str, str]:
+        """El ciclo como texto plano, sin validar. Para dar contexto al editor
+        aunque el ciclo sea antiguo y no cumpla las reglas actuales."""
+        p = row["properties"]
+        keys = ["Thesis Headline", "Hero Note", "Digest Summary", "Most Important Delta", "Live Readout Label",
+                "Live Readout Value", "Live Readout Value Accent", "Live Readout Source", "Callout Tag", "Callout Text"]
+        out = {k: plain(p.get(k)) for k in keys}
+        out["Findings"] = [
+            {k: plain(f["properties"].get(k)) for k in ("Vector", "Stat", "Stat Unit", "Finding", "Source Label")}
+            | {"Vector": sel(f["properties"].get("Vector"))}
+            for f in (self.page(fid) for fid in rel(p.get("Findings")))
+        ]
+        return out
+
     def read_cycle(self, row: dict) -> Cycle:
         p = row["properties"]
         findings = [self.read_finding(self.page(fid)) for fid in rel(p["Findings"])]

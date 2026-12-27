@@ -17,5 +17,6 @@ Castellano de verdad, no traducido:
 
 Formato:
 - Sentence case en titulares.
-- La cifra manda y el texto la enmarca: cifra grande, caption corto.
+- La cifra manda y el texto la enmarca: cifra grande, caption corto. El caption se entiende solo, sin siglas sin explicar («diez grandes tecnológicas», no «FAB 10»).
+- Porcentajes pegados a la cifra, como en el resto de la web: «62%», «−5,47%». Puntos porcentuales con espacio: «6 pp». Decimales con coma.
 - Cada cifra lleva fuente (publisher, informe, año) y URL a la fuente primaria. Sin fuente, no hay cifra.

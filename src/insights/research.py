@@ -49,7 +49,7 @@ def run_research(cfg: Settings, *, force: bool = False, dry_run: bool = False) -
     prev_row = next((r for r in rows if notion.cycle_date(r) == last), None)
     if prev_row:
         try:
-            previous = notion.read_cycle(prev_row)
+            previous = notion.read_cycle_text(prev_row)
         except Exception as err:  # ciclos antiguos pueden no cumplir las reglas nuevas
             log.warning("No se pudo leer el ciclo anterior (%s): %s", last, err)
     pub_ids = notion.publication_ids_by_uid()
@@ -95,7 +95,7 @@ def run_research(cfg: Settings, *, force: bool = False, dry_run: bool = False) -
         f"Publicaciones nuevas del ciclo:\n{_dump([p.model_dump() for p in new_pubs])}\n\n"
         f"Dashboard actualizado (con las lecturas de este ciclo):\n"
         f"{_dump([m.model_dump(exclude={'notion_id'}) for m in metrics_now])}\n\n"
-        f"Ciclo anterior ({last}):\n{_dump(previous.editorial.model_dump() if previous else None)}\n\n"
+        f"Ciclo anterior ({last}):\n{_dump(previous)}\n\n"
         f"Notas del investigador: {research.notes}"
     )
     system_editor = agent.prompt("editor") + "\n\n" + agent.prompt("voice")
@@ -122,8 +122,10 @@ def run_research(cfg: Settings, *, force: bool = False, dry_run: bool = False) -
         return r
 
     rev = review(draft)
-    for _ in range(2):  # como mucho dos rondas de corrección
-        if not rev.blocking and rev.figures_verified:
+    for round_ in range(2):  # como mucho dos rondas de corrección
+        # La primera ronda se hace si hay cualquier incidencia (también avisos);
+        # la segunda, solo si quedan errores.
+        if not rev.issues or (round_ > 0 and not rev.blocking and rev.figures_verified):
             break
         draft = agent.run(
             cfg,

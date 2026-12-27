@@ -28,6 +28,8 @@ RULES: list[Rule] = [
     Rule(_r(r"^de\s[^.]{1,40}\sa\s"), "Gancho «De X a Y»", "warning"),
     Rule(re.compile('"'), "Comillas rectas: usa comillas curvas “…”"),
     Rule(re.compile(r"https?://|www\."), "URL en el texto: la fuente va en source_url, no en la prosa"),
+    Rule(re.compile(r"\d\s%"), "Espacio entre la cifra y %: escribe «62%»", "warning"),
+    Rule(_r(r"\bpost\b"), "Anglicismo: «post» (artículo, entrada)", "warning"),
     Rule(re.compile("[\U0001F300-\U0001FAFF\u2600-\u27BF]"), "Emoji"),
     Rule(_r(r"\bestamos viendo\b"), "Calco: «estamos viendo»", "warning"),
     Rule(_r(r"\bvale la pena (notar|mencionar|destacar)\b"), "Calco: «vale la pena notar»", "warning"),
