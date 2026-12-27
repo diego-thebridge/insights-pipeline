@@ -69,6 +69,7 @@ def run_research(cfg: Settings, *, force: bool = False, dry_run: bool = False) -
             f"Series atrasadas que hay que perseguir:\n{_dump([m.name for m in overdue])}"
         ),
         output=ResearchResult,
+        label="investigador",
     )
     new_pubs = [p for p in research.publications if p.uid not in pub_ids]
 
@@ -99,7 +100,7 @@ def run_research(cfg: Settings, *, force: bool = False, dry_run: bool = False) -
     )
     system_editor = agent.prompt("editor") + "\n\n" + agent.prompt("voice")
     draft: EditorialDraft = agent.run(
-        cfg, model=cfg.model_editor, system=system_editor, user=editor_input, output=EditorialDraft, web=False
+        cfg, model=cfg.model_editor, system=system_editor, user=editor_input, output=EditorialDraft, web=False, label="editor"
     )
 
     # ---------------------------------------------------------- 4. revisión (código + revisor independiente)
@@ -115,6 +116,7 @@ def run_research(cfg: Settings, *, force: bool = False, dry_run: bool = False) -
                 f"{_dump([m.model_dump(exclude={'notion_id'}) for m in metrics_now])}"
             ),
             output=Review,
+            label="revisor",
         )
         r.issues = style.lint(d) + r.issues
         return r
@@ -130,6 +132,7 @@ def run_research(cfg: Settings, *, force: bool = False, dry_run: bool = False) -
             user=editor_input + f"\n\nTu borrador:\n{_dump(draft.model_dump())}\n\nRevisión, corrige estos puntos:\n{_dump([i.model_dump() for i in rev.issues])}",
             output=EditorialDraft,
             web=False,
+            label="editor",
         )
         rev = review(draft)
 
@@ -138,6 +141,7 @@ def run_research(cfg: Settings, *, force: bool = False, dry_run: bool = False) -
 
     if dry_run:
         print(_dump({"cycle": cycle.model_dump(), "review": rev.model_dump(), "metrics_updated": [m.name for m in updated]}))
+        print("\nCoste estimado del ciclo\n" + agent.USAGE.report())
         return
 
     # ---------------------------------------------------------- 5. Notion
@@ -171,7 +175,7 @@ def run_research(cfg: Settings, *, force: bool = False, dry_run: bool = False) -
                 + (f" ({', '.join(still_overdue)})" if still_overdue else ""),
                 f"Incidencias: {len(rev.blocking)} errores, {len(rev.issues) - len(rev.blocking)} avisos",
                 "Para publicar: pon Status = Approved en Notion.",
-                f"Duración: {round((time.monotonic() - started) / 60, 1)} min",
+                f"Duración: {round((time.monotonic() - started) / 60, 1)} min · coste estimado: {agent.USAGE.total():.2f} USD",
             ]
         ),
     )

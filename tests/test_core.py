@@ -132,3 +132,24 @@ def test_lint_catches_urls_in_prose():
 def test_live_readout_value_accent_is_short():
     with pytest.raises(ValidationError):
         LiveReadout(label="x", value="47,9%", value_accent="32,7% en 2025 · el 22,6% la usó para trabajar", source="Eurostat")
+
+
+def test_cache_breakpoint_only_on_last_message():
+    from insights.agent import _with_cache_breakpoint
+    msgs = [
+        {"role": "user", "content": "hola"},
+        {"role": "assistant", "content": [{"type": "text", "text": "a"}, {"type": "web_search_tool_result", "content": []}]},
+    ]
+    out = _with_cache_breakpoint(msgs)
+    assert out[1]["content"][0]["cache_control"] == {"type": "ephemeral"}
+    assert "cache_control" not in out[1]["content"][1]
+    assert out[0]["content"] == "hola" and "cache_control" not in msgs[1]["content"][0]  # no muta el original
+
+
+def test_usage_cost():
+    from types import SimpleNamespace as NS
+    from insights.agent import Usage
+    u = Usage()
+    u.add("investigador", "claude-opus-5-5", NS(input_tokens=1_000_000, output_tokens=100_000, cache_creation_input_tokens=0,
+                                                cache_read_input_tokens=1_000_000, server_tool_use=NS(web_search_requests=10)))
+    assert round(u.total(), 2) == round(4 + 2 + 0.2 + 0.1, 2)

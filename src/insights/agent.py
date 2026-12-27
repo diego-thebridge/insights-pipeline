@@ -20,6 +20,72 @@ from .config import Settings
 log = logging.getLogger(__name__)
 T = TypeVar("T", bound=BaseModel)
 
+# USD por millón de tokens: entrada, salida, escritura de caché (5 min), lectura de caché.
+# Fuente: platform.claude.com/docs/en/about-claude/pricing (dic 2026). Revisar si cambian.
+PRICES: dict[str, tuple[float, float, float, float]] = {
+    "claude-opus-5-5": (4.0, 20.0, 5.0, 0.20),
+    "claude-sonnet-5-5": (2.0, 10.0, 2.5, 0.20),
+}
+SEARCH_USD = 0.01  # 10 USD por cada 1.000 búsquedas web
+
+
+class Usage:
+    """Acumula consumo y coste estimado de todas las llamadas del proceso."""
+
+    def __init__(self) -> None:
+        self.rows: dict[str, dict[str, float]] = {}
+
+    def add(self, label: str, model: str, u: Any) -> None:
+        r = self.rows.setdefault(label, {"in": 0, "out": 0, "cache_w": 0, "cache_r": 0, "searches": 0, "usd": 0.0})
+        cin = getattr(u, "input_tokens", 0) or 0
+        cout = getattr(u, "output_tokens", 0) or 0
+        cw = getattr(u, "cache_creation_input_tokens", 0) or 0
+        cr = getattr(u, "cache_read_input_tokens", 0) or 0
+        stu = getattr(u, "server_tool_use", None)
+        searches = (getattr(stu, "web_search_requests", 0) or 0) if stu else 0
+        p_in, p_out, p_w, p_r = PRICES.get(model, PRICES["claude-opus-5-5"])
+        r["in"] += cin
+        r["out"] += cout
+        r["cache_w"] += cw
+        r["cache_r"] += cr
+        r["searches"] += searches
+        r["usd"] += (cin * p_in + cout * p_out + cw * p_w + cr * p_r) / 1e6 + searches * SEARCH_USD
+
+    def total(self) -> float:
+        return sum(r["usd"] for r in self.rows.values())
+
+    def report(self) -> str:
+        lines = [
+            f"{k}: {v['usd']:.2f} USD · entrada {int(v['in']):,} · caché leída {int(v['cache_r']):,} · "
+            f"caché escrita {int(v['cache_w']):,} · salida {int(v['out']):,} · búsquedas {int(v['searches'])}"
+            for k, v in self.rows.items()
+        ]
+        return "\n".join(lines + [f"TOTAL estimado: {self.total():.2f} USD"])
+
+
+USAGE = Usage()
+
+
+def _with_cache_breakpoint(messages: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Copia de la conversación con un único punto de caché al final.
+
+    Cada turno reenvía toda la conversación (incluidas las páginas leídas). Con
+    el punto de caché al final, lo ya visto se cobra como lectura de caché
+    (5% del precio de entrada) en lugar de como entrada nueva.
+    """
+    out = [dict(m) for m in messages]
+    last = out[-1]
+    content = last["content"]
+    if isinstance(content, str):
+        content = [{"type": "text", "text": content}]
+    content = [dict(b) for b in content]
+    for b in reversed(content):
+        if b.get("type") in ("text", "tool_result", "tool_use"):
+            b["cache_control"] = {"type": "ephemeral"}
+            break
+    last["content"] = content
+    return out
+
 
 def prompt(name: str) -> str:
     return resources.files("insights").joinpath(f"prompts/{name}.md").read_text(encoding="utf-8")
@@ -58,6 +124,7 @@ def run(
     system: str,
     user: str,
     output: type[T],
+    label: str = "agente",
     web: bool = True,
     max_turns: int = 60,
     max_tokens: int = 16000,
@@ -76,13 +143,18 @@ def run(
         resp = client.beta.messages.create(
             model=model,
             max_tokens=max_tokens,
-            system=system,
+            system=[{"type": "text", "text": system, "cache_control": {"type": "ephemeral"}}],
             tools=tools,
-            messages=messages,
+            messages=_with_cache_breakpoint(messages),
             betas=[cfg.web_fetch_beta] if web else [],
         )
-        messages.append({"role": "assistant", "content": resp.content})
-        log.info("turno %s · stop=%s · in=%s out=%s", turn, resp.stop_reason, resp.usage.input_tokens, resp.usage.output_tokens)
+        USAGE.add(label, model, resp.usage)
+        messages.append({"role": "assistant", "content": [b.model_dump(exclude_none=True) for b in resp.content]})
+        log.info(
+            "%s · turno %s · stop=%s · in=%s caché=%s out=%s",
+            label, turn, resp.stop_reason, resp.usage.input_tokens,
+            getattr(resp.usage, "cache_read_input_tokens", 0), resp.usage.output_tokens,
+        )
 
         if resp.stop_reason == "pause_turn":  # la API corta turnos largos de herramientas de servidor
             continue
