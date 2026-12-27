@@ -116,8 +116,9 @@ def test_snapshot_round_trip():
     cyc = Cycle(cycle_date=date(2026, 12, 14), editorial=draft(), publications_cited=["pwc:2026:ai-jobs"])
     pubs = [PublicPublication(uid="pwc:2026:ai-jobs", title="AI Jobs Barometer", publisher="PwC", url="https://pwc.com",
                               publication_date=date(2026, 6, 1), tier="A", type="Report", vectors=["V2 Salaries"],
-                              country_scope=["Global"], abstract="…")]
+                              country_scope=["Global"], abstract="…", discovery_date=date(2026, 12, 14))]
     snap = build_snapshot(cyc, 7, [metric()], pubs, date(2026, 12, 18))
+    assert snap.cycle.publications_new == ["pwc:2026:ai-jobs"] and snap.cycle.publications_total == 1
     again = Snapshot.model_validate_json(snap.model_dump_json())
     assert again.cycle.issue == 7
     assert again.metrics[0].overdue is True
@@ -153,3 +154,9 @@ def test_usage_cost():
     u.add("investigador", "claude-opus-5-5", NS(input_tokens=1_000_000, output_tokens=100_000, cache_creation_input_tokens=0,
                                                 cache_read_input_tokens=1_000_000, server_tool_use=NS(web_search_requests=10)))
     assert round(u.total(), 2) == round(4 + 2 + 0.2 + 0.1, 2)
+
+
+def test_publisher_fallback_for_other():
+    from insights.publish import _publisher
+    assert _publisher("Other", "Dice Tech Job Report — November 2026") == "Dice Tech Job Report"
+    assert _publisher("OECD", "x") == "OECD"

@@ -71,7 +71,7 @@ def run_research(cfg: Settings, *, force: bool = False, dry_run: bool = False) -
         output=ResearchResult,
         label="investigador",
     )
-    new_pubs = [p for p in research.publications if p.uid not in pub_ids]
+    new_pubs = [p for p in research.publications if p.uid not in pub_ids and p.tier in ("A", "B")]
 
     # ---------------------------------------------------------- 2. cálculos (sin LLM)
     by_name = {m.name: m for m in metrics}

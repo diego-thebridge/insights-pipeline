@@ -47,6 +47,8 @@ def build_snapshot(cycle: Cycle, issue: int, metrics: list[Metric], pubs: list[P
             live_readout=e.live_readout,
             callout=e.callout,
             publications_cited=cycle.publications_cited,
+            publications_new=sorted(p.uid for p in pubs if p.discovery_date == cycle.cycle_date),
+            publications_total=len(pubs),
         ),
         metrics=[
             PublicMetric(**m.model_dump(exclude={"notion_id", "order", "status"}), overdue=calc.is_overdue(m, today))
@@ -55,6 +57,16 @@ def build_snapshot(cycle: Cycle, issue: int, metrics: list[Metric], pubs: list[P
         ],
         publications=sorted(pubs, key=lambda p: p.publication_date, reverse=True),
     )
+
+
+def _publisher(selected: str | None, title: str) -> str:
+    """Las filas antiguas del tracker usan «Other»; en ese caso el publisher va al principio del título."""
+    if selected and selected != "Other":
+        return selected
+    for sep in (" — ", " - ", ": "):
+        if sep in title:
+            return title.split(sep, 1)[0].strip()
+    return selected or ""
 
 
 def _public_publications(notion: Notion) -> list[PublicPublication]:
@@ -70,7 +82,7 @@ def _public_publications(notion: Notion) -> list[PublicPublication]:
             PublicPublication(
                 uid=plain(p["UID"]),
                 title=plain(p["Title"]),
-                publisher=sel(p["Publisher"]) or "",
+                publisher=_publisher(sel(p["Publisher"]), plain(p["Title"])),
                 url=url,
                 publication_date=pub_date,
                 tier=tier,
@@ -78,6 +90,7 @@ def _public_publications(notion: Notion) -> list[PublicPublication]:
                 vectors=msel(p["Vector"]),
                 country_scope=msel(p["Country Scope"]),
                 abstract=plain(p["Abstract"]),
+                discovery_date=dt(p["Discovery Date"]),
             )
         )
     return out

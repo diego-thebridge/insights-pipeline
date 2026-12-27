@@ -1,25 +1,42 @@
 <?php
 /**
  * Plugin Name: TB Insights
- * Description: Pinta The Bridge Insights en WordPress a partir de los JSON que publica el pipeline. Shortcodes: [tbi_insights], [tbi_hero], [tbi_hallazgos], [tbi_dashboard], [tbi_libreria], [tbi_callout].
- * Version: 0.1.0
+ * Description: Pinta The Bridge Insights en WordPress a partir de los JSON que publica el pipeline. Shortcodes: [tbi_insights], [tbi_hero], [tbi_hallazgos], [tbi_callout], [tbi_dashboard], [tbi_libreria], [tbi_metodologia], [tbi_uso_ia].
+ * Version: 0.2.1
  * Author: The Bridge
  * Requires PHP: 7.4
  *
  * Configuración en wp-config.php:
  *   define('TBI_DATA_URL', 'https://storage.googleapis.com/tb-insights-data/v1');
  *   define('TBI_SECRET', 'el-mismo-valor-que-WP_REVALIDATE_SECRET');
+ *   define('TBI_USO_IA_URL', '/insights/uso-de-ia/');   // página donde va [tbi_uso_ia]
+ *   define('TBI_CONTACT', 'insights@thebridge.tech');
  */
 
 if (!defined('ABSPATH')) {
 	exit;
 }
 
-const TBI_VERSION = '0.1.0';
+const TBI_VERSION = '0.2.1';
 const TBI_TTL = 6 * HOUR_IN_SECONDS;  // red de seguridad: el pipeline avisa al publicar
+
+const TBI_VECTORS = array(
+	'V1 Demand'    => 'Demanda',
+	'V2 Salaries'  => 'Salarios',
+	'V3 AI Impact' => 'AI Impact',
+	'V4 Training'  => 'Training',
+);
 
 function tbi_data_url() {
 	return rtrim(defined('TBI_DATA_URL') ? TBI_DATA_URL : 'https://storage.googleapis.com/tb-insights-data/v1', '/');
+}
+
+function tbi_uso_ia_url() {
+	return defined('TBI_USO_IA_URL') ? TBI_USO_IA_URL : '/insights/uso-de-ia/';
+}
+
+function tbi_contact() {
+	return defined('TBI_CONTACT') ? TBI_CONTACT : 'insights@thebridge.tech';
 }
 
 /* --------------------------------------------------------------------------
@@ -90,13 +107,13 @@ function tbi_purge_page_cache() {
 	foreach (array_unique($pages) as $id) {
 		clean_post_cache($id);
 		if (function_exists('rocket_clean_post')) {
-			rocket_clean_post($id);                         // WP Rocket
+			rocket_clean_post($id);                                // WP Rocket
 		}
 		if (function_exists('litespeed_purge_single_post')) {
-			litespeed_purge_single_post($id);               // LiteSpeed
+			litespeed_purge_single_post($id);                      // LiteSpeed
 		}
-		do_action('w3tc_flush_post', $id);                  // W3 Total Cache
-		do_action('sg_cachepress_purge_url', get_permalink($id)); // SiteGround
+		do_action('w3tc_flush_post', $id);                         // W3 Total Cache
+		do_action('sg_cachepress_purge_url', get_permalink($id));  // SiteGround
 	}
 	if (class_exists('\Elementor\Plugin')) {
 		\Elementor\Plugin::$instance->files_manager->clear_cache();
@@ -105,7 +122,7 @@ function tbi_purge_page_cache() {
 }
 
 /* --------------------------------------------------------------------------
- * Render
+ * Utilidades de render
  * ----------------------------------------------------------------------- */
 
 add_action('wp_enqueue_scripts', function () {
@@ -122,18 +139,26 @@ function tbi_e($v) {
 	return esc_html((string) $v);
 }
 
-function tbi_date($iso) {
+function tbi_date($iso, $format = 'j \d\e F \d\e Y') {
 	$ts = strtotime((string) $iso);
-	return $ts ? date_i18n('j \d\e F \d\e Y', $ts) : '';
+	return $ts ? date_i18n($format, $ts) : '';
 }
 
-function tbi_wrap($inner, $mod = '') {
+function tbi_wrap($inner, $mod = 'dark', $id = '') {
 	tbi_assets();
-	return '<div class="tbi' . ($mod ? ' tbi--' . esc_attr($mod) : '') . '">' . $inner . '</div>';
+	return '<div class="tbi tbi--' . esc_attr($mod) . '"' . ($id ? ' id="' . esc_attr($id) . '"' : '') . '>' . $inner . '</div>';
 }
 
 function tbi_empty() {
 	return tbi_wrap('<p class="tbi-empty">El último ciclo de Insights no está disponible en este momento.</p>');
+}
+
+function tbi_vector($v) {
+	return TBI_VECTORS[$v] ?? $v;
+}
+
+function tbi_vector_short($v) {
+	return strtok((string) $v, ' ');  // 'V1 Demand' → 'V1'
 }
 
 function tbi_render_headline($spans) {
@@ -152,73 +177,19 @@ function tbi_render_headline($spans) {
 	return $out;
 }
 
-const TBI_VECTORS = array(
-	'V1 Demand'    => 'Demanda',
-	'V2 Salaries'  => 'Salarios',
-	'V3 AI Impact' => 'Impacto IA',
-	'V4 Training'  => 'Formación',
-);
-
-function tbi_vector($v) {
-	return TBI_VECTORS[$v] ?? $v;
-}
-
-function tbi_hero() {
-	$d = tbi_latest();
-	if (empty($d['cycle'])) {
-		return tbi_empty();
+function tbi_num($n, $decimals = null) {
+	if ($n === null) {
+		return '–';
 	}
-	$c = $d['cycle'];
-	$lr = $c['live_readout'] ?? array();
-	$h = '<section class="tbi-hero">';
-	$h .= '<p class="tbi-kicker">Quincena ' . tbi_e($c['issue']) . ' · ' . tbi_e(tbi_date($c['cycle_date'])) . '</p>';
-	$h .= '<h1 class="tbi-headline">' . tbi_render_headline($c['thesis_headline']) . '</h1>';
-	$h .= '<p class="tbi-hero-note">' . tbi_e($c['hero_note']) . '</p>';
-	if (!empty($lr['value'])) {
-		$h .= '<div class="tbi-readout"><span class="tbi-readout-label">' . tbi_e($lr['label']) . '</span>'
-			. '<span class="tbi-readout-value">' . tbi_e($lr['value']) . '<span class="tbi-accent">' . tbi_e($lr['value_accent'] ?? '') . '</span></span>'
-			. '<span class="tbi-source">' . tbi_e($lr['source']) . '</span></div>';
-	}
-	$h .= '</section>';
-	return tbi_wrap($h, 'dark');
-}
-
-function tbi_hallazgos() {
-	$d = tbi_latest();
-	if (empty($d['cycle']['findings'])) {
-		return tbi_empty();
-	}
-	$h = '<section class="tbi-findings">';
-	foreach ($d['cycle']['findings'] as $f) {
-		$h .= '<article class="tbi-finding">'
-			. '<p class="tbi-vector">' . tbi_e(tbi_vector($f['vector'])) . '</p>'
-			. '<p class="tbi-stat">' . tbi_e($f['stat']) . '</p>'
-			. '<p class="tbi-stat-unit">' . tbi_e($f['stat_unit']) . '</p>'
-			. '<h3 class="tbi-finding-title">' . tbi_e($f['finding']) . '</h3>'
-			. '<p class="tbi-body">' . tbi_e($f['body']) . '</p>'
-			. '<p class="tbi-source"><a href="' . esc_url($f['source_url']) . '" target="_blank" rel="noopener">' . tbi_e($f['source_label']) . '</a></p>'
-			. '</article>';
-	}
-	$h .= '</section>';
-	return tbi_wrap($h, 'dark');
-}
-
-function tbi_callout() {
-	$d = tbi_latest();
-	$c = $d['cycle']['callout'] ?? null;
-	if (!$c) {
-		return '';
-	}
-	$h = '<aside class="tbi-callout"><p class="tbi-callout-tag">' . tbi_e($c['tag']) . '</p>'
-		. '<p class="tbi-callout-text">' . tbi_e($c['text']) . '</p></aside>';
-	return tbi_wrap($h, 'dark');
+	$d = $decimals ?? ((floor($n) == $n) ? 0 : 1);
+	return number_format_i18n((float) $n, $d);
 }
 
 function tbi_fmt($n, $unit) {
 	if ($n === null) {
-		return '—';
+		return '–';
 	}
-	$num = number_format_i18n((float) $n, (floor($n) == $n) ? 0 : 1);
+	$num = tbi_num($n);
 	switch ($unit) {
 		case '%':
 			return $num . '%';
@@ -232,56 +203,191 @@ function tbi_fmt($n, $unit) {
 	return $num;
 }
 
+function tbi_template($name, $vars = array()) {
+	ob_start();
+	extract($vars, EXTR_SKIP);
+	include __DIR__ . '/templates/' . $name . '.php';
+	return ob_get_clean();
+}
+
+/* --------------------------------------------------------------------------
+ * Secciones
+ * ----------------------------------------------------------------------- */
+
+function tbi_hero($atts = array()) {
+	$a = shortcode_atts(array('readout' => 'no'), $atts);
+	$d = tbi_latest();
+	if (empty($d['cycle'])) {
+		return tbi_empty();
+	}
+	$c = $d['cycle'];
+	$h = '<section class="tbi-hero">';
+	$h .= '<p class="tbi-kicker">Quincena ' . tbi_e($c['issue']) . ' · ' . tbi_e(tbi_date($c['cycle_date'])) . '</p>';
+	$h .= '<h1 class="tbi-headline">' . tbi_render_headline($c['thesis_headline']) . '</h1>';
+	$h .= '<p class="tbi-hero-note">' . tbi_e($c['hero_note']) . '</p>';
+	$lr = $c['live_readout'] ?? array();
+	if ($a['readout'] === 'si' && !empty($lr['value'])) {
+		$h .= '<div class="tbi-readout"><span class="tbi-readout-label">' . tbi_e($lr['label']) . '</span>'
+			. '<span class="tbi-readout-value">' . tbi_e($lr['value']) . '<span class="tbi-accent">' . tbi_e($lr['value_accent'] ?? '') . '</span></span>'
+			. '<span class="tbi-source">' . tbi_e($lr['source']) . '</span></div>';
+	}
+	$h .= '</section>';
+	return tbi_wrap($h, 'dark', 'tbi-hero');
+}
+
+function tbi_hallazgos() {
+	$d = tbi_latest();
+	if (empty($d['cycle']['findings'])) {
+		return tbi_empty();
+	}
+	$c = $d['cycle'];
+	$n_new = count($c['publications_new'] ?? array());
+	$vectors = array_map('tbi_vector_short', $c['vectors_covered'] ?? array());
+	$last = array_pop($vectors);
+	$vlist = $vectors ? implode(', ', $vectors) . ' y ' . $last : $last;
+
+	$h = '<section class="tbi-digest"><p class="tbi-kicker">Digest</p><h2 class="tbi-h2">Tres hallazgos y una tesis</h2>';
+	$h .= '<p class="tbi-intro">En este ciclo, ' . tbi_e($n_new) . ' ' . ($n_new === 1 ? 'publicación nueva pasó' : 'publicaciones nuevas pasaron')
+		. ' el filtro de frescura y tier. Los hallazgos seleccionados cubren los vectores ' . tbi_e($vlist) . '.</p>';
+	if (!empty($c['digest_summary'])) {
+		$h .= '<ul class="tbi-summary">';
+		foreach ($c['digest_summary'] as $line) {
+			$h .= '<li>' . tbi_e($line) . '</li>';
+		}
+		$h .= '</ul>';
+	}
+	$h .= '<div class="tbi-findings">';
+	foreach ($c['findings'] as $f) {
+		$h .= '<article class="tbi-finding">'
+			. '<p class="tbi-vector">' . tbi_e(tbi_vector_short($f['vector']) . ' · ' . tbi_vector($f['vector'])) . '</p>'
+			. '<p class="tbi-stat">' . tbi_e($f['stat']) . '</p>'
+			. '<p class="tbi-stat-unit">' . tbi_e($f['stat_unit']) . '</p>'
+			. '<h3 class="tbi-finding-title">' . tbi_e($f['finding']) . '</h3>'
+			. '<p class="tbi-body">' . tbi_e($f['body']) . '</p>'
+			. '<p class="tbi-source">Fuente · <a href="' . esc_url($f['source_url']) . '" target="_blank" rel="noopener">' . tbi_e($f['source_label']) . '</a></p>'
+			. '</article>';
+	}
+	$h .= '</div></section>';
+	return tbi_wrap($h, 'dark', 'tbi-digest');
+}
+
+function tbi_callout() {
+	$d = tbi_latest();
+	$c = $d['cycle']['callout'] ?? null;
+	if (!$c) {
+		return '';
+	}
+	$paras = '';
+	foreach (preg_split('/\n\s*\n|\n/', (string) $c['text']) as $p) {
+		if (trim($p) !== '') {
+			$paras .= '<p class="tbi-callout-text">' . tbi_e($p) . '</p>';
+		}
+	}
+	$h = '<aside class="tbi-callout"><p class="tbi-kicker">Conclusiones</p><h3 class="tbi-callout-tag">' . tbi_e($c['tag']) . '</h3>' . $paras . '</aside>';
+	return tbi_wrap($h, 'dark');
+}
+
+function tbi_vector_filters($label) {
+	$h = '<div class="tbi-filters" role="group" aria-label="' . esc_attr($label) . '"><button type="button" class="is-active" data-vector="">Todas</button>';
+	foreach (TBI_VECTORS as $k => $name) {
+		$h .= '<button type="button" data-vector="' . esc_attr($k) . '">' . tbi_e(tbi_vector_short($k) . ' · ' . $name) . '</button>';
+	}
+	return $h . '</div>';
+}
+
 function tbi_dashboard() {
 	$d = tbi_latest();
 	if (empty($d['metrics'])) {
 		return tbi_empty();
 	}
-	$h = '<section class="tbi-dashboard"><h2 class="tbi-h2">Dashboard vivo</h2><div class="tbi-metrics">';
-	foreach ($d['metrics'] as $m) {
+	$m_all = $d['metrics'];
+	$h = '<section class="tbi-dashboard" data-tbi-dashboard>'
+		. '<p class="tbi-kicker">Living dashboard · ' . count($m_all) . ' métricas</p>'
+		. '<h2 class="tbi-h2">Los números que vigilamos</h2>'
+		. '<p class="tbi-intro">Cada serie se refresca al ritmo al que publica su fuente, no al de nuestro ciclo. El delta compara con la última lectura publicada de la misma serie, y las series cuya siguiente entrega ya debería haber salido aparecen marcadas.</p>'
+		. tbi_vector_filters('Filtrar métricas por vector')
+		. '<div class="tbi-metrics">';
+	foreach ($m_all as $m) {
 		$delta = '';
 		if ($m['delta'] !== null) {
+			$dir = $m['delta'] > 0 ? 'up' : ($m['delta'] < 0 ? 'down' : 'flat');
+			$word = array('up' => 'sube', 'down' => 'baja', 'flat' => 'sin cambios')[$dir];
+			$arrow = array('up' => '▲', 'down' => '▼', 'flat' => '■')[$dir];
+			$du = $m['unit_delta'] ?: (in_array($m['unit'], array('pp', '%'), true) ? ' pp' : '');
 			$sign = $m['delta'] > 0 ? '+' : '';
-			$du = $m['unit_delta'] ?: ($m['unit'] === 'pp' || $m['unit'] === '%' ? ' pp' : '');
-			$delta = '<span class="tbi-delta">Δ ' . $sign . tbi_e(number_format_i18n((float) $m['delta'], 1)) . tbi_e($du === '%' ? '%' : $du) . '</span>';
+			$delta = '<span class="tbi-delta tbi-delta--' . $dir . '"><span aria-hidden="true">' . $arrow . '</span> '
+				. tbi_e($sign . tbi_num($m['delta'], 1) . ($du === '%' ? '%' : $du))
+				. ' <span class="tbi-sr">(' . $word . ')</span></span>';
 		}
-		$h .= '<div class="tbi-metric' . (!empty($m['overdue']) ? ' is-overdue' : '') . '">'
-			. '<p class="tbi-vector">' . tbi_e(tbi_vector($m['vector'])) . '</p>'
+		$h .= '<div class="tbi-metric' . (!empty($m['overdue']) ? ' is-overdue' : '') . '" data-vector="' . esc_attr($m['vector']) . '">'
+			. '<p class="tbi-vector">' . tbi_e(tbi_vector_short($m['vector'])) . '</p>'
 			. '<p class="tbi-metric-name">' . tbi_e($m['name']) . '</p>'
-			. '<p class="tbi-metric-value">' . tbi_e(tbi_fmt($m['last'], $m['unit'])) . ' ' . $delta . '</p>'
-			. '<p class="tbi-source">' . tbi_e($m['source']) . ' · ' . tbi_e(tbi_date($m['date']))
-			. (!empty($m['overdue']) ? ' · <span class="tbi-overdue">pendiente de nueva edición</span>' : '') . '</p>'
+			. '<p class="tbi-metric-value">' . tbi_e(tbi_fmt($m['last'], $m['unit'])) . '</p>'
+			. $delta
+			. '<p class="tbi-source">' . tbi_e($m['source']) . ' · ' . tbi_e(tbi_date($m['date'], 'M Y'))
+			. (!empty($m['overdue']) ? '<br><span class="tbi-overdue">Pendiente de nueva edición</span>' : '') . '</p>'
 			. '</div>';
 	}
 	$h .= '</div></section>';
-	return tbi_wrap($h, 'dark');
+	return tbi_wrap($h, 'dark', 'tbi-dashboard');
 }
 
-function tbi_libreria($atts) {
-	$a = shortcode_atts(array('limit' => 200), $atts);
+function tbi_libreria($atts = array()) {
+	$a = shortcode_atts(array('por_pagina' => 10), $atts);
 	$d = tbi_latest();
 	if (empty($d['publications'])) {
 		return tbi_empty();
 	}
-	$h = '<section class="tbi-library" data-tbi-library><h2 class="tbi-h2">Librería</h2>'
-		. '<div class="tbi-filters" role="group" aria-label="Filtrar por vector"><button type="button" class="is-active" data-filter="">Todo</button>';
-	foreach (TBI_VECTORS as $k => $label) {
-		$h .= '<button type="button" data-filter="' . esc_attr($k) . '">' . tbi_e($label) . '</button>';
+	$pubs = $d['publications'];
+	$new = array_flip($d['cycle']['publications_new'] ?? array());
+	$publishers = array_unique(array_map(function ($p) { return $p['publisher']; }, $pubs));
+	sort($publishers, SORT_NATURAL | SORT_FLAG_CASE);
+
+	$h = '<section class="tbi-library" data-tbi-library data-per-page="' . (int) $a['por_pagina'] . '">'
+		. '<p class="tbi-kicker">Librería de la industria</p>'
+		. '<h2 class="tbi-h2">La fuente detrás de cada tesis</h2>'
+		. '<p class="tbi-intro">Espejo público de nuestra base de publicaciones: ' . count($pubs) . ' publicaciones vigentes, '
+		. count($new) . ' añadidas esta quincena. Filtra por vector, publisher y tier, o busca por título.</p>'
+		. '<div class="tbi-library-controls">'
+		. '<label class="tbi-field"><span>Buscar en la librería</span><input type="search" data-search placeholder="Título, publisher o tema"></label>'
+		. '<label class="tbi-field"><span>Publisher</span><select data-publisher><option value="">Todos</option>';
+	foreach ($publishers as $pub) {
+		$h .= '<option value="' . esc_attr($pub) . '">' . tbi_e($pub) . '</option>';
 	}
-	$h .= '<button type="button" data-filter="tier-A">Solo Tier A</button></div><ul class="tbi-pubs">';
-	foreach (array_slice($d['publications'], 0, (int) $a['limit']) as $p) {
-		$tags = array_merge($p['vectors'], array('tier-' . $p['tier']));
-		$h .= '<li class="tbi-pub" id="pub-' . esc_attr(sanitize_title($p['uid'])) . '" data-tags="' . esc_attr(implode('|', $tags)) . '">'
-			. '<p class="tbi-pub-meta">' . tbi_e($p['publisher']) . ' · ' . tbi_e(tbi_date($p['publication_date'])) . ' · Tier ' . tbi_e($p['tier']) . '</p>'
+	$h .= '</select></label><label class="tbi-field"><span>Vector</span><select data-vector-select><option value="">Todos</option>';
+	foreach (TBI_VECTORS as $k => $name) {
+		$h .= '<option value="' . esc_attr($k) . '">' . tbi_e(tbi_vector_short($k) . ' · ' . $name) . '</option>';
+	}
+	$h .= '</select></label><label class="tbi-field"><span>Tier</span><select data-tier><option value="">Todos</option><option value="A">A</option><option value="B">B</option><option value="C">C</option></select></label>'
+		. '</div><p class="tbi-count" data-count aria-live="polite"></p><ul class="tbi-pubs">';
+	foreach ($pubs as $p) {
+		$is_new = isset($new[$p['uid']]);
+		$search = strtolower($p['title'] . ' ' . $p['publisher'] . ' ' . $p['abstract']);
+		$h .= '<li class="tbi-pub" id="pub-' . esc_attr(sanitize_title($p['uid'])) . '"'
+			. ' data-publisher="' . esc_attr($p['publisher']) . '"'
+			. ' data-vectors="' . esc_attr(implode('|', $p['vectors'])) . '"'
+			. ' data-tier="' . esc_attr($p['tier']) . '"'
+			. ' data-search="' . esc_attr($search) . '">'
+			. '<p class="tbi-pub-meta">' . ($is_new ? '<span class="tbi-badge">Nueva</span>' : '')
+			. tbi_e($p['publisher']) . ' · ' . tbi_e(tbi_date($p['publication_date'])) . ' · Tier ' . tbi_e($p['tier'])
+			. ' · ' . tbi_e(implode(', ', array_map('tbi_vector_short', $p['vectors']))) . '</p>'
 			. '<a class="tbi-pub-title" href="' . esc_url($p['url']) . '" target="_blank" rel="noopener">' . tbi_e($p['title']) . '</a>'
 			. '<p class="tbi-pub-abstract">' . tbi_e($p['abstract']) . '</p></li>';
 	}
-	$h .= '</ul></section>';
-	return tbi_wrap($h, 'dark');
+	$h .= '</ul><nav class="tbi-pager" aria-label="Paginación de la librería"><button type="button" data-prev>Anterior</button><span data-page></span><button type="button" data-next>Siguiente</button></nav></section>';
+	return tbi_wrap($h, 'dark', 'tbi-libreria');
+}
+
+function tbi_metodologia() {
+	return tbi_wrap(tbi_template('metodologia', array('uso_ia_url' => tbi_uso_ia_url(), 'contact' => tbi_contact())), 'dark', 'tbi-metodologia');
+}
+
+function tbi_uso_ia() {
+	return tbi_wrap(tbi_template('uso-ia', array('contact' => tbi_contact())), 'light', 'tbi-uso-ia');
 }
 
 function tbi_insights() {
-	return tbi_hero() . tbi_hallazgos() . tbi_callout() . tbi_dashboard() . tbi_libreria(array());
+	return tbi_hero() . tbi_hallazgos() . tbi_callout() . tbi_dashboard() . tbi_libreria() . tbi_metodologia();
 }
 
 add_shortcode('tbi_insights', 'tbi_insights');
@@ -290,3 +396,5 @@ add_shortcode('tbi_hallazgos', 'tbi_hallazgos');
 add_shortcode('tbi_callout', 'tbi_callout');
 add_shortcode('tbi_dashboard', 'tbi_dashboard');
 add_shortcode('tbi_libreria', 'tbi_libreria');
+add_shortcode('tbi_metodologia', 'tbi_metodologia');
+add_shortcode('tbi_uso_ia', 'tbi_uso_ia');

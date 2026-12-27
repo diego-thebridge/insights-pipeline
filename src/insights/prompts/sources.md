@@ -44,5 +44,5 @@ Lumina Foundation y Gallup, WEF, Cedefop, Comisión Europea (Digital Decade, DES
 ### Lo que ya hemos aprendido
 
 - Las fuentes mensuales de EE. UU. dan cifra nueva casi cada ciclo. España da menos, pero pesa más para el lector: no la dejes para el final.
-- Un dato que solo aparece en prensa se marca como Tier C o se descarta. En el tracker anterior varias cifras de prensa no estaban en el paper original.
+- Un dato que solo aparece en prensa se descarta (la web solo publica Tier A y B). En el tracker anterior varias cifras de prensa no estaban en el paper original.
 - Los PDF de OECD y de algunas consultoras no siempre se pueden leer. Si solo has leído el resumen oficial, dilo en `location` («resumen ejecutivo», «nota de prensa oficial»).

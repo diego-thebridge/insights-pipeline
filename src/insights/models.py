@@ -203,6 +203,7 @@ class PublicPublication(Strict):
     vectors: list[Vector]
     country_scope: list[str]
     abstract: str
+    discovery_date: Date | None = None
 
 
 class PublicCycle(Strict):
@@ -217,6 +218,8 @@ class PublicCycle(Strict):
     live_readout: LiveReadout
     callout: Callout
     publications_cited: list[str]
+    publications_new: list[str] = Field(default_factory=list, description="UIDs incorporados en este ciclo")
+    publications_total: int = 0
 
 
 class Snapshot(Strict):

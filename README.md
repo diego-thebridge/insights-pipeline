@@ -85,8 +85,19 @@ Prueba: `gcloud run jobs execute insights-research --region europe-west1 --args=
    ```php
    define('TBI_DATA_URL', 'https://storage.googleapis.com/tb-insights-data/v1');
    define('TBI_SECRET', 'el valor de WP_REVALIDATE_SECRET');
+   define('TBI_USO_IA_URL', '/insights/uso-de-ia/');   // página con [tbi_uso_ia]
+   define('TBI_USO_IA_FECHA', 'enero 2027');           // fecha de la declaración de uso de IA
+   define('TBI_CONTACT', 'insights@thebridge.tech');
    ```
-3. En la página /insights, con Elementor, añade widgets de shortcode: `[tbi_insights]` para todo, o por bloques `[tbi_hero]`, `[tbi_hallazgos]`, `[tbi_callout]`, `[tbi_dashboard]`, `[tbi_libreria]` intercalados con vuestro diseño.
+3. En la página /insights, con Elementor, añade widgets de shortcode, por bloques e intercalados con vuestro diseño:
+   - `[tbi_hero]` (o `[tbi_hero readout="si"]` para mostrar la cifra destacada): quincena, titular y nota.
+   - `[tbi_hallazgos]`: «Tres hallazgos y una tesis», resumen del ciclo y los tres hallazgos.
+   - `[tbi_callout]`: conclusiones de The Bridge.
+   - `[tbi_dashboard]`: métricas con filtro por vector, sube/baja y series atrasadas.
+   - `[tbi_libreria]` (o `[tbi_libreria por_pagina="20"]`): búsqueda, filtros por publisher, vector y tier, paginación y marca de nuevas.
+   - `[tbi_metodologia]`: «Cómo lo hacemos» y la nota de uso de IA.
+   - `[tbi_insights]` pinta todo lo anterior seguido.
+   Crea además la página /insights/uso-de-ia/ con `[tbi_uso_ia]` (declaración completa). Los textos fijos están en `wordpress/tb-insights/templates/` y se editan ahí.
 4. Si la caché de página no es WP Rocket, LiteSpeed, W3TC ni SiteGround, engancha vuestra purga a `do_action('tbi_purge')`.
 
 Sin aviso del pipeline, el plugin se refresca solo cada 6 horas. Si el bucket no responde, sigue mostrando la última versión buena.

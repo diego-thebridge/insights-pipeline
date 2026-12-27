@@ -67,3 +67,56 @@
   .tbi-finding, .tbi-metric { animation: tbi-rise 240ms cubic-bezier(.2, .8, .2, 1) both; }
   @keyframes tbi-rise { from { opacity: 0; transform: translateY(12px); } }
 }
+
+/* ---- v0.2: secciones completas ---- */
+.tbi--light {
+  --tbi-bg: #ffffff;
+  --tbi-fg: #111111;
+  --tbi-muted: #5f6469;
+  --tbi-line: #d9d9d9;
+  --tbi-accent: #ef3340;
+}
+.tbi-intro { font-size: 17px; color: var(--tbi-muted); max-width: 70ch; margin-bottom: 32px; }
+.tbi-kicker { margin-bottom: 8px; }
+.tbi-summary { list-style: none; display: grid; gap: 12px; margin: 0 0 48px; max-width: 80ch; }
+.tbi-summary li { padding-left: 18px; position: relative; font-size: 17px; }
+.tbi-summary li::before { content: ""; position: absolute; left: 0; top: .65em; width: 8px; height: 2px; background: var(--tbi-accent); }
+.tbi-callout-tag { font-family: "Futura Std", "Inter Tight", sans-serif; font-weight: 500; font-size: clamp(24px, 2.6vw, 34px); margin: 0 0 12px; }
+.tbi-callout .tbi-callout-text + .tbi-callout-text { margin-top: 12px; }
+
+.tbi-filters button[hidden], .tbi-metric[hidden] { display: none; }
+.tbi-delta { display: inline-flex; gap: 4px; align-items: baseline; font-size: 14px; font-weight: 500; margin: 0; }
+.tbi-delta--up, .tbi-delta--down { color: var(--tbi-accent); }
+.tbi-delta--flat { color: var(--tbi-muted); }
+.tbi-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.tbi-overdue { color: var(--tbi-fg); font-weight: 500; }
+
+.tbi-library-controls { display: grid; grid-template-columns: 2fr repeat(3, 1fr); gap: 12px; margin-bottom: 16px; }
+@media (max-width: 760px) { .tbi-library-controls { grid-template-columns: 1fr 1fr; } .tbi-library-controls .tbi-field:first-child { grid-column: 1 / -1; } }
+.tbi-field { display: grid; gap: 4px; font-size: 13px; color: var(--tbi-muted); }
+.tbi-field input, .tbi-field select { font: inherit; font-size: 15px; color: var(--tbi-fg); background: transparent; border: 1px solid var(--tbi-line); border-radius: 8px; padding: 9px 12px; width: 100%; }
+.tbi-field select option { color: #111; }
+.tbi-field input:focus, .tbi-field select:focus { outline: 2px solid var(--tbi-accent); outline-offset: 1px; }
+.tbi-count { font-size: 13px; color: var(--tbi-muted); margin-bottom: 4px; }
+.tbi-badge { display: inline-block; font-size: 11px; font-weight: 600; letter-spacing: .03em; color: #0a0a0a; background: var(--tbi-accent); border-radius: 999px; padding: 2px 8px; margin-right: 8px; }
+.tbi-pager { display: flex; align-items: center; gap: 16px; margin-top: 24px; font-size: 14px; color: var(--tbi-muted); }
+.tbi-pager button { font: inherit; font-size: 14px; color: var(--tbi-fg); background: transparent; border: 1px solid var(--tbi-line); border-radius: 999px; padding: 6px 16px; cursor: pointer; }
+.tbi-pager button:disabled { opacity: .35; cursor: default; }
+
+.tbi-method-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px 40px; font-size: 16px; color: var(--tbi-muted); }
+.tbi-ai-note { margin-top: 48px; padding-top: 24px; border-top: 1px solid var(--tbi-line); display: grid; gap: 8px; max-width: 80ch; }
+
+.tbi-legal { max-width: 760px; }
+.tbi-legal h2 { font-size: 22px; font-weight: 600; margin: 36px 0 12px; }
+.tbi-legal p, .tbi-legal li { font-size: 16px; line-height: 1.6; }
+.tbi-legal p + p { margin-top: 12px; }
+.tbi-legal ul { padding-left: 20px; display: grid; gap: 8px; margin: 12px 0; }
+
+/* ---- v0.2 ajustes ---- */
+.tbi-callout { border-left: 0; }
+.tbi-callout > * { max-width: 760px; }
+.tbi-callout .tbi-callout-tag { color: var(--tbi-fg); letter-spacing: 0; font-size: clamp(24px, 2.6vw, 34px); padding-left: 20px; border-left: 3px solid var(--tbi-accent); }
+.tbi-callout .tbi-callout-text { font-size: 19px; line-height: 1.55; color: var(--tbi-fg); margin-top: 12px; }
+.tbi-metrics { background: transparent; border: 0; gap: 0; border-top: 1px solid var(--tbi-line); border-left: 1px solid var(--tbi-line); }
+.tbi-metric { border-right: 1px solid var(--tbi-line); border-bottom: 1px solid var(--tbi-line); }
+.tbi-summary { margin-bottom: 56px; }

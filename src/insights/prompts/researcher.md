@@ -11,7 +11,7 @@ Publicaciones aparecidas en la ventana de fechas que te indican, en cuatro vecto
 Fuentes por nivel:
 - **Tier A**: estadística oficial, informes flagship, papers revisados. WEF, McKinsey, OECD, BLS, INE, Eurostat, ILO, IMF, Stanford HAI, DigitalES, ONTSI, SEPE, Comisión Europea, Cedefop, NBER, Brookings, Goldman Sachs, PwC, LinkedIn Economic Graph, ManpowerGroup, Adecco, Randstad, Anthropic Economic Index.
 - **Tier B**: patronales, grandes de selección, datos de plataforma. Indeed Hiring Lab, Lightcast, InfoJobs, Hays, Michael Page, Ticjob, Manfred, CompTIA, AMETIC, Fundación Telefónica, Stack Overflow, GitHub Octoverse, Deloitte, BCG, Gartner, Accenture.
-- **Tier C**: prensa. Solo si no hay fuente primaria y lo marcas como tal; prefiere siempre ir a la primaria.
+- **Tier C** (prensa): no se incluye. Úsala solo para encontrar la fuente primaria. La web declara que solo publica Tier A y B.
 
 ## Cómo trabajas
 
